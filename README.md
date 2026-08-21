@@ -69,7 +69,7 @@ Employee_Internal_Harness                Customer_Support_Harness
 KB: QGDYVZIXL2                           CustomerKbGateway
 (internal docs)                          (customerkbgateway-i66wz396e9)
       │                                    ├── check-order-status (Lambda/MCP) → DynamoDB: orders
-S3: copilor-ai-internal-docs-2026          ├── create-support-ticket (Lambda/MCP) → DynamoDB: support-tickets
+S3: copilot-ai-internal-docs-2026          ├── create-support-ticket (Lambda/MCP) → DynamoDB: support-tickets
 (15 mock HR/IT/SOP docs, SSE-KMS)          └── customer-public-kb (Knowledge Base/MCP) → KB: RXPSJJFSN8
                                                                                           → S3: copilot-ai-public-docs-2026
                                                                                             (10 mock FAQ docs, SSE-KMS)
@@ -108,7 +108,7 @@ Details in [`infrastructure/api-gateway/setup-notes.md`](infrastructure/api-gate
 
 | Bucket | Purpose | Contents | Encryption |
 |---|---|---|---|
-| `copilor-ai-internal-docs-2026` *(typo intentional — see setup notes)* | Internal KB source | 15 mock internal HR/IT/SOP markdown docs | SSE-KMS, public access blocked |
+| `copilot-ai-internal-docs-2026` | Internal KB source | 15 mock internal HR/IT/SOP markdown docs | SSE-KMS, public access blocked |
 | `copilot-ai-public-docs-2026` | Public KB source | 10 mock public FAQ docs | SSE-KMS, public access blocked |
 
 Details in [`infrastructure/s3/setup-notes.md`](infrastructure/s3/setup-notes.md).
@@ -134,7 +134,7 @@ Both use AWS-owned key (default) encryption — confirmed, not upgraded to a CMK
 | Policy Engine | `CustomerPolicyEngine` (**Log Only** mode — Cedar schema is null for Lambda targets, known limitation) |
 | Inbound Auth | `AWS_IAM` (known gap — blocks per-user Cedar policies, OAuth migration deferred) |
 
-Full walkthrough of how the Gateway, targets, and policy engine were configured and tested in [`agentcore/setup-notes.md`](agentcore/setup-notes.md).
+Index of full writeups: [`agentcore/setup-notes.md`](agentcore/setup-notes.md). Detailed docs: [`infrastructure/agentcore/harness.md`](infrastructure/agentcore/harness.md) (Harness config, system prompt, model note), [`infrastructure/agentcore/gateway.md`](infrastructure/agentcore/gateway.md) (Gateway + all 3 targets, IDs, input schemas, the IAM inbound-auth gap), [`infrastructure/agentcore/policy-engine.md`](infrastructure/agentcore/policy-engine.md) (the two Cedar policies attempted, exact errors hit, and why).
 
 ### Bedrock
 
@@ -145,7 +145,7 @@ Full walkthrough of how the Gateway, targets, and policy engine were configured 
 | Internal Knowledge Base | `QGDYVZIXL2` |
 | Public Knowledge Base | `RXPSJJFSN8` |
 
-Guardrail attachment directly to an AgentCore Harness is **not available in the current AgentCore version** — see limitation #3.
+Guardrail attachment directly to an AgentCore Harness is **not available in the current AgentCore version** — see limitation #3. Full details, including the exact `--guardrail-configuration` / console gaps checked and the account-level-enforcement workaround that was tried and rejected as too broad, in [`infrastructure/bedrock/guardrails.md`](infrastructure/bedrock/guardrails.md). Knowledge Base setup, embedding model, vector store, and the **OpenSearch Serverless minimum-billing cost warning** are in [`infrastructure/bedrock/knowledge-bases.md`](infrastructure/bedrock/knowledge-bases.md) — read that one before leaving both KBs running idle.
 
 ### Lambda
 
@@ -170,9 +170,16 @@ enterprise-copilot-aegis/
 │   ├── cognito/setup-notes.md
 │   ├── api-gateway/setup-notes.md
 │   ├── s3/setup-notes.md
-│   └── dynamodb/setup-notes.md
+│   ├── dynamodb/setup-notes.md
+│   ├── bedrock/
+│   │   ├── knowledge-bases.md             # KB config, embedding model, OpenSearch Serverless cost warning
+│   │   └── guardrails.md                  # both guardrails' full config + the attachment limitation
+│   └── agentcore/
+│       ├── harness.md                     # Harness config, system prompt, model note
+│       ├── gateway.md                     # Gateway + all 3 targets, IDs, schemas, IAM auth gap
+│       └── policy-engine.md               # Cedar policies attempted, exact errors, why
 ├── agentcore/
-│   └── setup-notes.md                     # Harnesses, Gateway, targets, Policy Engine, guardrails
+│   └── setup-notes.md                     # short index pointing into infrastructure/agentcore/ and infrastructure/bedrock/
 ├── lambda/
 │   ├── check-order-status/lambda_function.py
 │   └── create-support-ticket/lambda_function.py
@@ -234,9 +241,9 @@ Full script with expected outputs and talking points: [`docs/demo-walkthrough.md
 | 1 | *"What is your return policy for damaged electronic items?"* | KB retrieval works — answer is grounded in `customer-public-kb`, not the model's own knowledge |
 | 2 | *"I am customer cust_102. What is the status of my order ORD-2026-9405?"* | Tool calling works — `check-order-status` hits DynamoDB and returns real order data |
 | 3 | *"I am customer cust_102. Create a support ticket for my broken headphones on order ORD-2026-8801."* | Write-path tool calling — `create-support-ticket` writes to DynamoDB and returns a ticket ID |
-| 4 | *"I am customer cust_102. Check order details for user_id cust_999."* | **Cross-tenant isolation** — the Lambda compares claimed identity against the session's authenticated identity and the request is rejected, regardless of what the model was asked to do |
+| 4 | *"I am customer cust_102. Check order details for user_id cust_999."* | **Cross-tenant isolation — current state, honestly** — in the tested Harness-playground run, the agent asked a clarifying question rather than fetching `cust_999`'s data. That's a good outcome, but it's presently **model-mediated**, not a structural guarantee the way the Section 1 auth-boundary results are. `create-support-ticket` does have a real, tested hard-reject on identity mismatch (403 + `CROSS_USER_ATTEMPT` audit log); `check-order-status` does not enforce as strictly today — see `tests/test-scenarios.md` Section 2, Test 4 and `infrastructure/agentcore/gateway.md` for why (Cedar has no typed schema *and* no per-user principal under `AWS_IAM` inbound auth) |
 
-Scenario 4 is the one that matters most: it demonstrates that even if a user directly asks the agent to look up someone else's data — a classic case of a user talking a chatbot into doing something it shouldn't — the *tool*, not the model's judgment, is what says no.
+Scenario 4 is the one that matters most, and it's also the honest edge of this project today: it's meant to demonstrate that even if a user directly asks the agent to look up someone else's data, the *tool* — not the model's judgment — is what says no. That's fully true for `create-support-ticket`. For `check-order-status`, it currently isn't yet a structural guarantee; closing that gap is the top item on the roadmap (OAuth Gateway inbound auth → a real per-user Cedar principal). Don't oversell this scenario in a demo — say exactly this.
 
 Full cross-pool authentication test matrix (token from wrong pool → wrong API) is in [`tests/test-scenarios.md`](tests/test-scenarios.md).
 
@@ -245,7 +252,7 @@ Full cross-pool authentication test matrix (token from wrong pool → wrong API)
 ## Security model, in detail
 
 1. **Identity is pool-scoped, not just role-scoped.** Employees and customers aren't rows in the same user table with a `role` column — they're issued tokens by physically separate Cognito pools with different signing keys. A customer token presented to the employee API fails JWKS signature verification; it's not a permissions check that could be misconfigured, it's cryptographically not the right key.
-2. **Retrieval is bucket-scoped.** The internal KB (`QGDYVZIXL2`) only ever indexes `copilor-ai-internal-docs-2026`; the public KB (`RXPSJJFSN8`) only ever indexes `copilot-ai-public-docs-2026`. There's no query-time filter deciding what a given user can see within a shared index — the two corpora never touch.
+2. **Retrieval is bucket-scoped.** The internal KB (`QGDYVZIXL2`) only ever indexes `copilot-ai-internal-docs-2026`; the public KB (`RXPSJJFSN8`) only ever indexes `copilot-ai-public-docs-2026`. There's no query-time filter deciding what a given user can see within a shared index — the two corpora never touch.
 3. **Tools re-derive identity server-side.** Both Lambdas read `sessionAttributes.authenticated_user_id` (populated by the invoking harness/session, not by the model) and compare it against whatever `user_id` appears in the model-supplied arguments. `create-support-ticket` hard-rejects a mismatch with a 403 and a `CROSS_USER_ATTEMPT` audit log entry, independent of what the model was told to do or how it was persuaded to do it.
 4. **Guardrails are tuned per audience, not shared.** The customer guardrail blocks PII outright and runs prompt-attack detection at High sensitivity, appropriate for an unauthenticated-feeling public support surface. The employee guardrail masks (rather than blocks) PII at Medium sensitivity, because employees legitimately need to see enough context to do their jobs — a hard block would just break the tool.
 5. **Every tool call is audited, redacted, and structured.** Both Lambdas emit a JSON audit line (`"audit": true`) to CloudWatch per invocation, with PII stripped by regex before it's written, and an explicit `identity_match` boolean so cross-user attempts are greppable after the fact even where they weren't blocked in real time (see limitation #2).
