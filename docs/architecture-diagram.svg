@@ -1,0 +1,162 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1320 1080" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#334155"/>
+    </marker>
+    <marker id="arrowGap" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#b91c1c"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="1320" height="1080" fill="#f8fafc"/>
+
+  <!-- Title -->
+  <text x="660" y="40" text-anchor="middle" font-size="24" font-weight="700" fill="#0f172a">Enterprise Copilot (Aegis) — Dual-Audience Architecture</text>
+  <text x="660" y="64" text-anchor="middle" font-size="13" fill="#475569">Region: ap-southeast-2 · Account: 532260185737 · Access control enforced structurally, not by the model</text>
+
+  <!-- Column headers -->
+  <rect x="60" y="90" width="560" height="34" rx="6" fill="#dbeafe" stroke="#93c5fd"/>
+  <text x="340" y="112" text-anchor="middle" font-size="15" font-weight="700" fill="#1e3a8a">EMPLOYEE SIDE</text>
+
+  <rect x="700" y="90" width="560" height="34" rx="6" fill="#dcfce7" stroke="#86efac"/>
+  <text x="980" y="112" text-anchor="middle" font-size="15" font-weight="700" fill="#14532d">CUSTOMER SIDE</text>
+
+  <!-- ================= EMPLOYEE COLUMN ================= -->
+
+  <!-- Browser -->
+  <rect x="180" y="145" width="320" height="46" rx="8" fill="#ffffff" stroke="#94a3b8"/>
+  <text x="340" y="173" text-anchor="middle" font-size="14" fill="#0f172a">Employee Browser</text>
+
+  <!-- Cognito -->
+  <rect x="150" y="220" width="380" height="66" rx="8" fill="#eff6ff" stroke="#3b82f6" stroke-width="1.5"/>
+  <text x="340" y="242" text-anchor="middle" font-size="13" font-weight="700" fill="#1e3a8a">Cognito: Employee Pool</text>
+  <text x="340" y="260" text-anchor="middle" font-size="11" fill="#334155">ap-southeast-2_8CefOw05C</text>
+  <text x="340" y="276" text-anchor="middle" font-size="11" fill="#334155">client 38im0oslps9u72eudre997uumj</text>
+
+  <!-- API GW -->
+  <rect x="150" y="325" width="380" height="66" rx="8" fill="#eff6ff" stroke="#3b82f6" stroke-width="1.5"/>
+  <text x="340" y="347" text-anchor="middle" font-size="13" font-weight="700" fill="#1e3a8a">API Gateway: employee-api</text>
+  <text x="340" y="363" text-anchor="middle" font-size="11" fill="#334155">aqjfivkx57 · GET /hello</text>
+  <text x="340" y="379" text-anchor="middle" font-size="11" fill="#334155">employee-jwt-authorizer</text>
+
+  <!-- Gap marker -->
+  <line x1="340" y1="391" x2="340" y2="450" stroke="#b91c1c" stroke-width="2" stroke-dasharray="6,5" marker-end="url(#arrowGap)"/>
+  <rect x="200" y="398" width="280" height="34" rx="6" fill="#fef2f2" stroke="#fca5a5"/>
+  <text x="340" y="419" text-anchor="middle" font-size="10.5" fill="#991b1b">NOT WIRED — known limitation #1</text>
+
+  <!-- Harness -->
+  <rect x="150" y="455" width="380" height="60" rx="8" fill="#eef2ff" stroke="#6366f1" stroke-width="1.5"/>
+  <text x="340" y="477" text-anchor="middle" font-size="13" font-weight="700" fill="#312e81">Employee_Internal_Harness</text>
+  <text x="340" y="493" text-anchor="middle" font-size="11" fill="#334155">tested via AgentCore playground</text>
+  <text x="340" y="507" text-anchor="middle" font-size="10.5" fill="#7c3aed">guardrail: employee-guardrail (qbxqzqdeujm2) — not bound to Harness, limitation #3</text>
+
+  <!-- KB internal -->
+  <rect x="150" y="550" width="380" height="60" rx="8" fill="#fdf4ff" stroke="#a855f7" stroke-width="1.5"/>
+  <text x="340" y="572" text-anchor="middle" font-size="13" font-weight="700" fill="#6b21a8">Knowledge Base (internal)</text>
+  <text x="340" y="588" text-anchor="middle" font-size="11" fill="#334155">QGDYVZIXL2</text>
+  <text x="340" y="603" text-anchor="middle" font-size="10.5" fill="#7c3aed">retrieval not logged in CloudWatch — limitation #5</text>
+
+  <!-- S3 internal -->
+  <rect x="150" y="645" width="380" height="66" rx="8" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.5"/>
+  <text x="340" y="667" text-anchor="middle" font-size="13" font-weight="700" fill="#92400e">S3: copilor-ai-internal-docs-2026</text>
+  <text x="340" y="683" text-anchor="middle" font-size="11" fill="#334155">15 mock HR/IT/SOP docs</text>
+  <text x="340" y="699" text-anchor="middle" font-size="11" fill="#334155">SSE-KMS · public access blocked · (typo intentional)</text>
+
+  <!-- Employee arrows -->
+  <line x1="340" y1="191" x2="340" y2="220" stroke="#334155" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <line x1="340" y1="286" x2="340" y2="325" stroke="#334155" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <line x1="340" y1="515" x2="340" y2="550" stroke="#334155" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <line x1="340" y1="610" x2="340" y2="645" stroke="#334155" stroke-width="1.6" marker-end="url(#arrow)"/>
+
+  <!-- ================= CUSTOMER COLUMN ================= -->
+
+  <!-- Browser -->
+  <rect x="820" y="145" width="320" height="46" rx="8" fill="#ffffff" stroke="#94a3b8"/>
+  <text x="980" y="173" text-anchor="middle" font-size="14" fill="#0f172a">Customer Browser</text>
+
+  <!-- Cognito -->
+  <rect x="790" y="220" width="380" height="66" rx="8" fill="#f0fdf4" stroke="#22c55e" stroke-width="1.5"/>
+  <text x="980" y="242" text-anchor="middle" font-size="13" font-weight="700" fill="#14532d">Cognito: Customer Pool</text>
+  <text x="980" y="260" text-anchor="middle" font-size="11" fill="#334155">client 1jfv8rac5j17lsflolqbl1amag</text>
+  <text x="980" y="276" text-anchor="middle" font-size="11" fill="#334155">domain ...q0u3x7qtw.auth...</text>
+
+  <!-- API GW -->
+  <rect x="790" y="325" width="380" height="66" rx="8" fill="#f0fdf4" stroke="#22c55e" stroke-width="1.5"/>
+  <text x="980" y="347" text-anchor="middle" font-size="13" font-weight="700" fill="#14532d">API Gateway: customer-api</text>
+  <text x="980" y="363" text-anchor="middle" font-size="11" fill="#334155">iyovzy9eb7 · GET /hello</text>
+  <text x="980" y="379" text-anchor="middle" font-size="11" fill="#334155">customer-jwt-authorizer</text>
+
+  <!-- Gap marker -->
+  <line x1="980" y1="391" x2="980" y2="450" stroke="#b91c1c" stroke-width="2" stroke-dasharray="6,5" marker-end="url(#arrowGap)"/>
+  <rect x="840" y="398" width="280" height="34" rx="6" fill="#fef2f2" stroke="#fca5a5"/>
+  <text x="980" y="419" text-anchor="middle" font-size="10.5" fill="#991b1b">NOT WIRED — known limitation #1</text>
+
+  <!-- Harness -->
+  <rect x="790" y="455" width="380" height="60" rx="8" fill="#eef2ff" stroke="#6366f1" stroke-width="1.5"/>
+  <text x="980" y="477" text-anchor="middle" font-size="13" font-weight="700" fill="#312e81">Customer_Support_Harness</text>
+  <text x="980" y="493" text-anchor="middle" font-size="11" fill="#334155">Nova 2 Lite / Claude Sonnet 4.6</text>
+  <text x="980" y="507" text-anchor="middle" font-size="10.5" fill="#7c3aed">guardrail: customer-guardrail (3i5i1spkrc0s) — not bound to Harness, limitation #3</text>
+
+  <!-- Gateway -->
+  <rect x="790" y="550" width="380" height="66" rx="8" fill="#fff7ed" stroke="#fb923c" stroke-width="1.5"/>
+  <text x="980" y="572" text-anchor="middle" font-size="13" font-weight="700" fill="#9a3412">CustomerKbGateway (MCP)</text>
+  <text x="980" y="588" text-anchor="middle" font-size="11" fill="#334155">customerkbgateway-i66wz396e9</text>
+  <text x="980" y="603" text-anchor="middle" font-size="10.5" fill="#b91c1c">Inbound Auth: AWS_IAM — limitation #2 · Policy Engine: Log Only</text>
+
+  <!-- Three targets -->
+  <rect x="700" y="655" width="230" height="70" rx="8" fill="#fefce8" stroke="#eab308" stroke-width="1.5"/>
+  <text x="815" y="677" text-anchor="middle" font-size="12" font-weight="700" fill="#713f12">check-order-status</text>
+  <text x="815" y="693" text-anchor="middle" font-size="10.5" fill="#334155">Lambda/MCP target</text>
+  <text x="815" y="709" text-anchor="middle" font-size="10.5" fill="#334155">identity-match audit log</text>
+
+  <rect x="940" y="655" width="230" height="70" rx="8" fill="#fefce8" stroke="#eab308" stroke-width="1.5"/>
+  <text x="1055" y="677" text-anchor="middle" font-size="12" font-weight="700" fill="#713f12">create-support-ticket</text>
+  <text x="1055" y="693" text-anchor="middle" font-size="10.5" fill="#334155">Lambda/MCP target</text>
+  <text x="1055" y="709" text-anchor="middle" font-size="10.5" fill="#334155">hard-rejects identity mismatch</text>
+
+  <rect x="1170" y="655" width="130" height="70" rx="8" fill="#fdf4ff" stroke="#a855f7" stroke-width="1.5"/>
+  <text x="1235" y="677" text-anchor="middle" font-size="11.5" font-weight="700" fill="#6b21a8">customer-public-kb</text>
+  <text x="1235" y="693" text-anchor="middle" font-size="10" fill="#334155">KB/MCP target</text>
+  <text x="1235" y="709" text-anchor="middle" font-size="10" fill="#334155">RXPSJJFSN8</text>
+
+  <!-- DynamoDB tables -->
+  <rect x="700" y="765" width="230" height="56" rx="8" fill="#ecfeff" stroke="#06b6d4" stroke-width="1.5"/>
+  <text x="815" y="787" text-anchor="middle" font-size="12" font-weight="700" fill="#155e75">DynamoDB: orders</text>
+  <text x="815" y="804" text-anchor="middle" font-size="10.5" fill="#334155">PK user_id / SK order_id</text>
+
+  <rect x="940" y="765" width="230" height="56" rx="8" fill="#ecfeff" stroke="#06b6d4" stroke-width="1.5"/>
+  <text x="1055" y="787" text-anchor="middle" font-size="12" font-weight="700" fill="#155e75">DynamoDB: support-tickets</text>
+  <text x="1055" y="804" text-anchor="middle" font-size="10.5" fill="#334155">PK ticket_id</text>
+
+  <!-- S3 public -->
+  <rect x="1050" y="845" width="250" height="66" rx="8" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.5"/>
+  <text x="1175" y="867" text-anchor="middle" font-size="12.5" font-weight="700" fill="#92400e">S3: copilot-ai-public-docs-2026</text>
+  <text x="1175" y="883" text-anchor="middle" font-size="10.5" fill="#334155">10 mock public FAQ docs</text>
+  <text x="1175" y="898" text-anchor="middle" font-size="10.5" fill="#334155">SSE-KMS · public access blocked</text>
+
+  <!-- Customer arrows -->
+  <line x1="980" y1="191" x2="980" y2="220" stroke="#334155" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <line x1="980" y1="286" x2="980" y2="325" stroke="#334155" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <line x1="980" y1="515" x2="980" y2="550" stroke="#334155" stroke-width="1.6" marker-end="url(#arrow)"/>
+
+  <line x1="900" y1="616" x2="815" y2="655" stroke="#334155" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <line x1="980" y1="616" x2="1055" y2="655" stroke="#334155" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <line x1="1060" y1="616" x2="1235" y2="655" stroke="#334155" stroke-width="1.6" marker-end="url(#arrow)"/>
+
+  <line x1="815" y1="725" x2="815" y2="765" stroke="#334155" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <line x1="1055" y1="725" x2="1055" y2="765" stroke="#334155" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <line x1="1235" y1="725" x2="1175" y2="845" stroke="#334155" stroke-width="1.6" marker-end="url(#arrow)"/>
+
+  <!-- Legend -->
+  <rect x="60" y="945" width="1200" height="115" rx="8" fill="#ffffff" stroke="#cbd5e1"/>
+  <text x="80" y="968" font-size="13" font-weight="700" fill="#0f172a">Legend</text>
+
+  <line x1="80" y1="985" x2="120" y2="985" stroke="#334155" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <text x="128" y="989" font-size="11.5" fill="#334155">Wired &amp; tested (independently, at each layer — see setup-notes.md per component)</text>
+
+  <line x1="80" y1="1006" x2="120" y2="1006" stroke="#b91c1c" stroke-width="2" stroke-dasharray="6,5" marker-end="url(#arrowGap)"/>
+  <text x="128" y="1010" font-size="11.5" fill="#334155">Known gap — API Gateway → AgentCore not yet connected end-to-end (limitation #1)</text>
+
+  <text x="80" y="1032" font-size="11.5" fill="#334155">Core principle: identity (Cognito), storage (S3), retrieval (Knowledge Base), and tool access (IAM/Lambda) are partitioned per audience at the</text>
+  <text x="80" y="1049" font-size="11.5" fill="#334155">infrastructure layer — colors group resources by AWS service, not by "trust level," because trust here is structural, not a scored attribute.</text>
+</svg>
