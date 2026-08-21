@@ -108,7 +108,7 @@ Details in [`infrastructure/api-gateway/setup-notes.md`](infrastructure/api-gate
 
 | Bucket | Purpose | Contents | Encryption |
 |---|---|---|---|
-| `copilot-ai-internal-docs-2026` | Internal KB source | 15 mock internal HR/IT/SOP markdown docs | SSE-KMS, public access blocked |
+| `copilot-ai-internal-docs-2026` *(typo intentional — see setup notes)* | Internal KB source | 15 mock internal HR/IT/SOP markdown docs | SSE-KMS, public access blocked |
 | `copilot-ai-public-docs-2026` | Public KB source | 10 mock public FAQ docs | SSE-KMS, public access blocked |
 
 Details in [`infrastructure/s3/setup-notes.md`](infrastructure/s3/setup-notes.md).
@@ -134,7 +134,12 @@ Both use AWS-owned key (default) encryption — confirmed, not upgraded to a CMK
 | Policy Engine | `CustomerPolicyEngine` (**Log Only** mode — Cedar schema is null for Lambda targets, known limitation) |
 | Inbound Auth | `AWS_IAM` (known gap — blocks per-user Cedar policies, OAuth migration deferred) |
 
-Index of full writeups: [`agentcore/setup-notes.md`](agentcore/setup-notes.md). Detailed docs: [`infrastructure/agentcore/harness.md`](infrastructure/agentcore/harness.md) (Harness config, system prompt, model note), [`infrastructure/agentcore/gateway.md`](infrastructure/agentcore/gateway.md) (Gateway + all 3 targets, IDs, input schemas, the IAM inbound-auth gap), [`infrastructure/agentcore/policy-engine.md`](infrastructure/agentcore/policy-engine.md) (the two Cedar policies attempted, exact errors hit, and why).
+Full writeups, starting from the index:
+
+- [`agentcore/setup-notes.md`](agentcore/setup-notes.md) — index page, one paragraph per topic, links to everything below
+- [`infrastructure/agentcore/harness.md`](infrastructure/agentcore/harness.md) — Harness config, system prompt, model note
+- [`infrastructure/agentcore/gateway.md`](infrastructure/agentcore/gateway.md) — Gateway + all 3 targets, IDs, input schemas, the IAM inbound-auth gap
+- [`infrastructure/agentcore/policy-engine.md`](infrastructure/agentcore/policy-engine.md) — the two Cedar policies attempted, exact errors hit, and why
 
 ### Bedrock
 
@@ -145,7 +150,10 @@ Index of full writeups: [`agentcore/setup-notes.md`](agentcore/setup-notes.md). 
 | Internal Knowledge Base | `QGDYVZIXL2` |
 | Public Knowledge Base | `RXPSJJFSN8` |
 
-Guardrail attachment directly to an AgentCore Harness is **not available in the current AgentCore version** — see limitation #3. Full details, including the exact `--guardrail-configuration` / console gaps checked and the account-level-enforcement workaround that was tried and rejected as too broad, in [`infrastructure/bedrock/guardrails.md`](infrastructure/bedrock/guardrails.md). Knowledge Base setup, embedding model, vector store, and the **OpenSearch Serverless minimum-billing cost warning** are in [`infrastructure/bedrock/knowledge-bases.md`](infrastructure/bedrock/knowledge-bases.md) — read that one before leaving both KBs running idle.
+Guardrail attachment directly to an AgentCore Harness is **not available in the current AgentCore version** — see limitation #3. Full writeups:
+
+- [`infrastructure/bedrock/guardrails.md`](infrastructure/bedrock/guardrails.md) — both guardrails' full config, the exact `--guardrail-configuration` / console gaps checked, and the account-level-enforcement workaround that was tried and rejected as too broad
+- [`infrastructure/bedrock/knowledge-bases.md`](infrastructure/bedrock/knowledge-bases.md) — KB setup, embedding model, vector store, and the **OpenSearch Serverless minimum-billing cost warning** — read this one before leaving both KBs running idle
 
 ### Lambda
 
