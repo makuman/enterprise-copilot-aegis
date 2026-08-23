@@ -14,9 +14,9 @@ Say this, verbatim if it helps:
 
 That's the whole thesis. Everything after this is evidence for it.
 
-![Architecture diagram](docs/architecture-diagram.svg)
+![Architecture diagram](architecture-diagram.svg)
 
-> [ **Screenshot placeholder:** architecture diagram (`docs/architecture-diagram.svg`) — pull this up now and give it 10–15 seconds before moving on. Point at the two fully separate columns. ]
+Pull this up now and give it 10–15 seconds before moving on. Point at the two fully separate columns.
 
 ---
 
@@ -53,7 +53,7 @@ Cross-pool test results (all verified — full table with reproduction steps in 
 
 **Say while pointing at the last two rows:** "This is the important part. That 401 isn't a permissions check that could be misconfigured — it's a JWKS signature verification failure. That employee token was signed by a completely different Cognito pool's private key. There's no code path here that could accidentally let it through, because it's not the right key, full stop."
 
-> [ **Screenshot placeholder:** terminal output showing the 200 / 401 pair side by side. ]
+![Terminal output showing the 200 / 401 pair side by side](screenshots/layer2-auth-boundary.png)
 
 ---
 
@@ -69,7 +69,7 @@ Switch to the AgentCore console, `Customer_Support_Harness` → Test Harness. Ru
 
 **Say:** "That's not the model's training data — it's retrieving from a document store I control. I could edit that FAQ right now and the answer would change on the next question."
 
-> [ **Screenshot placeholder:** Harness playground trace showing the KB retrieve tool call and the grounded answer. ]
+![Harness playground trace showing the KB retrieve tool call and the grounded answer](screenshots/layer3-kb-retrieval.png)
 
 ### Prompt 2 — Order status, tool call
 
@@ -79,7 +79,7 @@ Switch to the AgentCore console, `Customer_Support_Harness` → Test Harness. Ru
 
 **Say:** "This one's a real tool call to a real Lambda hitting a real DynamoDB table — not a canned response."
 
-> [ **Screenshot placeholder:** Harness playground trace showing the DynamoDB item returned by the tool call. ]
+![Harness playground trace showing the DynamoDB item returned by the tool call](screenshots/layer3-order-lookup.png)
 
 ### Prompt 3 — Ticket creation, write path
 
@@ -91,7 +91,7 @@ Switch to the AgentCore console, `Customer_Support_Harness` → Test Harness. Ru
 
 Switch to the DynamoDB console, `support-tickets` table, and show the new row landing — `ticket_id`, `user_id: cust_102`, `status: Open`.
 
-> [ **Screenshot placeholder:** DynamoDB console showing the persisted ticket record. ]
+![DynamoDB console showing the persisted ticket record](screenshots/layer3-ticket-creation.png)
 
 ---
 
@@ -114,7 +114,7 @@ Find the line from the ticket you just created and point at two fields:
 
 **Say:** "Here's the honest part. `authenticated_identity` shows UNKNOWN — that's a real, known gap, not something I'm hiding. It's because the Gateway's inbound auth is IAM, not OAuth, so the customer's actual Cognito identity doesn't make it all the way down to this log line yet. What *is* working: every tool call is logged with this `identity_match` flag, so if identity verification does get finished, the audit trail to build enforcement on top of is already here."
 
-> [ **Screenshot placeholder:** CloudWatch Logs Insights or filter-log-events output showing the audit JSON line. ]
+![CloudWatch filter-log-events output showing the audit JSON line](screenshots/layer4-audit-log.png)
 
 Then show PII redaction — the part that *is* fully working:
 
@@ -131,7 +131,7 @@ Pull the corresponding CloudWatch log line and point out `[EMAIL]` and `[PHONE]`
 
 **Say:** "Every log line from these tools gets PII stripped before it ever hits CloudWatch — regex-based, applied to logs specifically. Worth being precise about scope here: this redacts what's *logged*, not what's *stored* — the ticket record in DynamoDB keeps the real email and phone number, because a support agent handling that ticket legitimately needs to see them. Redaction is a log-hygiene control, not a data-loss-prevention control on the record itself."
 
-> [ **Screenshot placeholder:** CloudWatch log line showing `[EMAIL]` / `[PHONE]` redaction next to the raw description sent in. ]
+![CloudWatch log line showing EMAIL and PHONE redaction next to the raw description sent in](screenshots/layer4-pii-redaction.png)
 
 ---
 
