@@ -5,7 +5,7 @@ A dual-audience RAG + agent system built on AWS, serving two distinct population
 > **Core principle: the model is not the security boundary.**
 > Every access decision in this system is enforced structurally, before a prompt ever reaches an LLM — separate Cognito user pools, separate S3 buckets, separate Knowledge Bases, separate IAM roles, separate API Gateway authorizers. If every guardrail and system prompt were deleted tomorrow, an employee still could not read customer PII and a customer still could not read the internal HR wiki, because the infrastructure itself doesn't allow it. Prompting is a UX layer on top of that; it is not what makes the system safe.
 
-Region: `ap-southeast-2` (Sydney) · AWS Account: `532260185737`
+Region: `ap-southeast-2` (Sydney) · AWS Account: `<ACCOUNT_ID>`
 
 ---
 
@@ -131,7 +131,7 @@ Both use AWS-owned key (default) encryption — confirmed, not upgraded to a CMK
 | Customer Harness | `Customer_Support_Harness` (Nova 2 Lite / Claude Sonnet 4.6) |
 | Employee Harness | `Employee_Internal_Harness` |
 | Customer Gateway | `CustomerKbGateway` (`customerkbgateway-i66wz396e9`) |
-| Gateway ARN | `arn:aws:bedrock-agentcore:ap-southeast-2:532260185737:gateway/customerkbgateway-i66wz396e9` |
+| Gateway ARN | `arn:aws:bedrock-agentcore:ap-southeast-2:<ACCOUNT_ID>:gateway/customerkbgateway-i66wz396e9` |
 | Gateway targets | `check-order-status` (Lambda/MCP), `create-support-ticket` (Lambda/MCP), `customer-public-kb` (Knowledge Base/MCP) |
 | Policy Engine | `CustomerPolicyEngine` (**Log Only** mode — Cedar schema is null for Lambda targets, known limitation) |
 | Inbound Auth | `AWS_IAM` (known gap — blocks per-user Cedar policies, OAuth migration deferred) |

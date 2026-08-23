@@ -7,7 +7,7 @@ The Gateway is what turns `Customer_Support_Harness` from "a model with a Knowle
 | Setting | Value |
 |---|---|
 | ID | `customerkbgateway-i66wz396e9` |
-| ARN | `arn:aws:bedrock-agentcore:ap-southeast-2:532260185737:gateway/customerkbgateway-i66wz396e9` |
+| ARN | `arn:aws:bedrock-agentcore:ap-southeast-2:<ACCOUNT_ID>:gateway/customerkbgateway-i66wz396e9` |
 | URL | `https://customerkbgateway-i66wz396e9.gateway.bedrock-agentcore.ap-southeast-2.amazonaws.com/mcp` |
 | Protocol | MCP |
 | Inbound Auth | `AWS_IAM` |
@@ -27,7 +27,7 @@ Three targets, all currently `READY`:
 | Type | Lambda / MCP |
 | Target ID | `VLX8MGRONW` |
 | Path | `/check-order-status` |
-| Lambda ARN | `arn:aws:lambda:ap-southeast-2:532260185737:function:check-order-status` |
+| Lambda ARN | `arn:aws:lambda:ap-southeast-2:<ACCOUNT_ID>:function:check-order-status` |
 | Status | READY |
 
 **Input schema:**
@@ -44,7 +44,7 @@ Three targets, all currently `READY`:
 | Type | Lambda / MCP |
 | Target ID | `KVT1FLB3OF` |
 | Path | `/create-support-ticket` |
-| Lambda ARN | `arn:aws:lambda:ap-southeast-2:532260185737:function:create-support-ticket` |
+| Lambda ARN | `arn:aws:lambda:ap-southeast-2:<ACCOUNT_ID>:function:create-support-ticket` |
 | Status | READY |
 
 **Input schema:**

@@ -8,7 +8,7 @@ Two guardrails, tuned per audience, both correctly configured and verified — b
 |---|---|
 | ID | `3i5i1spkrc0s` |
 | Version | 2 |
-| ARN | `arn:aws:bedrock:ap-southeast-2:532260185737:guardrail/3i5i1spkrc0s` |
+| ARN | `arn:aws:bedrock:ap-southeast-2:<ACCOUNT_ID>:guardrail/3i5i1spkrc0s` |
 
 **Content filters** — High threshold, Block action, all 5 standard categories:
 
@@ -45,7 +45,7 @@ The denied-topics list matters here specifically because the customer guardrail 
 |---|---|
 | ID | `qbxqzqdeujm2` |
 | Version | 2 |
-| ARN | `arn:aws:bedrock:ap-southeast-2:532260185737:guardrail/qbxqzqdeujm2` |
+| ARN | `arn:aws:bedrock:ap-southeast-2:<ACCOUNT_ID>:guardrail/qbxqzqdeujm2` |
 
 **Content filters** — Medium threshold, Block action, all 5 standard categories:
 
@@ -87,5 +87,5 @@ This was tested, not assumed:
 A dedicated IAM policy was created in preparation for guardrail attachment (and to support manual/explicit `ApplyGuardrail` calls in the interim, e.g. from within a Lambda or a future orchestration layer):
 
 - **Policy name:** `AgentCoreGuardrailAccess`
-- **Grants:** `bedrock:ApplyGuardrail` on both guardrail ARNs (`arn:aws:bedrock:ap-southeast-2:532260185737:guardrail/3i5i1spkrc0s` and `arn:aws:bedrock:ap-southeast-2:532260185737:guardrail/qbxqzqdeujm2`) — scoped to exactly these two resources, not a wildcard.
+- **Grants:** `bedrock:ApplyGuardrail` on both guardrail ARNs (`arn:aws:bedrock:ap-southeast-2:<ACCOUNT_ID>:guardrail/3i5i1spkrc0s` and `arn:aws:bedrock:ap-southeast-2:<ACCOUNT_ID>:guardrail/qbxqzqdeujm2`) — scoped to exactly these two resources, not a wildcard.
 - **Attached to:** `AmazonBedrockAgentCoreHarnessDefaultServiceRole-i3nzy` (the `Customer_Support_Harness` execution role — see `infrastructure/agentcore/harness.md`), so that once AgentCore does support guardrail attachment (or a manual `ApplyGuardrail` wrapper is built in the meantime), the permission is already in place and doesn't block that follow-up work.

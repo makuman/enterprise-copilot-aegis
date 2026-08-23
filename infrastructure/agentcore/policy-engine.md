@@ -7,7 +7,7 @@ A Cedar-based policy engine attached to `CustomerKbGateway`, currently running i
 | Setting | Value |
 |---|---|
 | ID | `CustomerPolicyEngine-unnm47fna4` |
-| ARN | `arn:aws:bedrock-agentcore:ap-southeast-2:532260185737:policy-engine/CustomerPolicyEngine-unnm47fna4` |
+| ARN | `arn:aws:bedrock-agentcore:ap-southeast-2:<ACCOUNT_ID>:policy-engine/CustomerPolicyEngine-unnm47fna4` |
 | Status | ACTIVE |
 | Associated gateway | `CustomerKbGateway` |
 | Enforcement mode | `LOG_ONLY` |

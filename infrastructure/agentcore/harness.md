@@ -7,7 +7,7 @@ Two Harnesses, one per audience. `Customer_Support_Harness` is the more fully bu
 | Setting | Value |
 |---|---|
 | Runtime ID | `harness_Customer_Support_Harness-0Xz0RMFlmf` |
-| Runtime ARN | `arn:aws:bedrock-agentcore:ap-southeast-2:532260185737:runtime/harness_Customer_Support_Harness-0Xz0RMFlmf` |
+| Runtime ARN | `arn:aws:bedrock-agentcore:ap-southeast-2:<ACCOUNT_ID>:runtime/harness_Customer_Support_Harness-0Xz0RMFlmf` |
 | Version | 10 |
 | Status | READY |
 | Model | Amazon Nova 2 Lite (Harness playground default) / `global.anthropic.claude-sonnet-4-6` (via Edit Harness config) |
