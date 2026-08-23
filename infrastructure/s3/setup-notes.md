@@ -6,17 +6,8 @@ Two buckets, one per audience, each feeding exactly one Bedrock Knowledge Base. 
 
 | Bucket | Audience | Contents | Encryption | Public access |
 |---|---|---|---|---|
-| `copilor-ai-internal-docs-2026` | Employee | 15 mock internal HR/IT/SOP markdown docs | SSE-KMS | Blocked |
+| `copilot-ai-internal-docs-2026` | Employee | 15 mock internal HR/IT/SOP markdown docs | SSE-KMS | Blocked |
 | `copilot-ai-public-docs-2026` | Customer | 10 mock public FAQ markdown docs | SSE-KMS | Blocked |
-
-### The typo is intentional (and left as-is)
-
-`copilor-ai-internal-docs-2026` — note **"copilor"**, not "copilot" — was a typo made when creating the bucket, caught immediately after, and deliberately **left uncorrected** rather than deleted and recreated. Two reasons:
-
-1. S3 bucket names are global and immutable once created; renaming means delete-and-recreate, which for a bucket already wired to a Knowledge Base ingestion job means re-doing that wiring for no functional benefit.
-2. Leaving it in place is a small but honest reminder that this bucket is **not** meant to be guessed, typed from memory, or referenced by convention — it's referenced by exact name/ARN in IAM policies and KB data source config, same as any other bucket would be. The typo doesn't weaken anything; it's cosmetic. Documenting it here (rather than quietly hoping nobody notices) is the point.
-
-The public bucket, `copilot-ai-public-docs-2026`, is spelled correctly.
 
 ## Encryption
 
@@ -30,23 +21,32 @@ Both buckets have **S3 Block Public Access** enabled at the bucket level (all fo
 
 Both buckets are flat — no subfolder structure, just markdown files directly at the bucket root, one file per document. This matches how Bedrock Knowledge Bases ingest a data source: each file becomes its own set of chunks/embeddings, and flat layout kept the ingestion config simple for a doc set this size (15 and 10 files respectively). If this were to grow past a few dozen docs per bucket, prefix-based organization (e.g. `hr/`, `it/`, `sop/`) would be worth adding — not needed yet.
 
-### Internal docs (`copilor-ai-internal-docs-2026`) — 15 files
+### Internal docs (`copilot-ai-internal-docs-2026`) — 15 files, used by `employee-internal-kb`
 
-Mock HR, IT, and SOP documentation for a fictional company ("Aegis Retail Inc.," used consistently across the mock data set). Representative samples are checked into this repo at `mock-data/internal-docs/` (3 of the 15, chosen to cover HR, IT, and SOP categories):
+Mock HR, IT, and SOP documentation for a fictional company ("Aegis Retail Inc.," used consistently across the mock data set). Representative samples are checked into this repo at `mock-data/internal-docs/`:
 
+- `hr-pto-policy.md`
+- `it-security-policy.md`
+- `employee-onboarding-sop.md`
 - `pto-and-leave-policy.md`
 - `it-password-and-access-policy.md`
 - `incident-escalation-sop.md`
 
-The remaining 12 files in the live bucket follow the same style/format but aren't duplicated into this repo to keep it focused — the three samples are representative of the full set's tone and structure.
+The remaining 9 files in the live bucket follow the same style/format but aren't duplicated into this repo to keep it focused.
 
-### Public docs (`copilot-ai-public-docs-2026`) — 10 files
+**Known duplication, flagged rather than silently left:** the first three and last three files above cover overlapping ground (PTO policy twice, password/security policy twice, an onboarding/escalation SOP each) written at different points in the project with slightly different specifics (e.g. 20 vs. 21 annual PTO days). Both sets are internally consistent on their own but **don't agree with each other** where they overlap. This wasn't reconciled into one canonical doc per topic — flagging it here so it's a known, documented inconsistency rather than a silent one. If this repo is used as a literal KB source going forward, pick one doc per topic before syncing, rather than ingesting both.
 
-Mock customer-facing FAQ documentation for the same fictional company. Representative samples at `mock-data/public-docs/` (3 of the 10):
+### Public docs (`copilot-ai-public-docs-2026`) — 10 files, used by `customer-public-kb`
 
-- `returns-and-refunds-faq.md` — this is the doc that answers demo scenario 1 ("What is your return policy for damaged electronic items?")
+Mock customer-facing FAQ documentation for the same fictional company. Representative samples at `mock-data/public-docs/`:
+
+- `returns-and-refunds-faq.md` — this is the doc that answers demo scenario 1 ("What is your return policy?"); overwritten in place as the FAQ set was refined, so there's only one version of this one, not two.
+- `shipping-policy-faq.md`
+- `account-and-orders-faq.md`
 - `shipping-and-delivery-faq.md`
 - `account-and-order-management-faq.md`
+
+Same caveat as above applies to the shipping and account/orders pairs — two docs per topic, written at different points, broadly consistent but not reconciled into one canonical file each.
 
 ## IAM
 

@@ -66,3 +66,9 @@ Full scenario list (including these) lives in `tests/test-scenarios.md`.
 ## Known gap
 
 `GET /hello` on both APIs is not wired to AgentCore — see the main README's Known Limitations #1. All AgentCore Harness testing for this project was done directly against the Harness in the AgentCore console playground, and the Gateway (`CustomerKbGateway`) was tested independently via direct MCP tool invocation. The full browser → API Gateway → AgentCore → Gateway → tool chain has not yet been exercised as a single request path.
+
+### How this route got here — and where it was actually headed
+
+The original plan for `/hello` (or whatever route eventually replaces it, e.g. `POST /chat`) was to have its Lambda integration call the Bedrock **`RetrieveAndGenerate`** API directly against the relevant Knowledge Base — a simpler, one-hop RAG path with no AgentCore in between. That plan changed once AgentCore Harnesses entered the picture: a Harness already handles retrieval-plus-tool orchestration internally (Knowledge Base retrieval, `check-order-status`, `create-support-ticket`, all behind one invocation), so re-implementing that orchestration by hand inside a Lambda would have been duplicate work. The route was left as a hello-world placeholder rather than half-built toward a design that was about to be replaced.
+
+**Intended production wiring, once built:** API Gateway verifies the JWT (as it does today) → the route's integration calls the AgentCore Harness's invoke endpoint, forwarding the verified Cognito identity along with the request (so the Harness/Gateway/Lambda chain has a real authenticated identity to work with, closing the `authenticated_identity: UNKNOWN` gap described in `infrastructure/agentcore/gateway.md`). This is Known Limitation #1 and the top item on the project roadmap — not yet built.

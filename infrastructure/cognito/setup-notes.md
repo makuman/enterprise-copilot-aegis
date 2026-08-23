@@ -9,6 +9,7 @@ Two fully separate user pools — one per audience. This is the root of the "mod
 | Setting | Value |
 |---|---|
 | Pool ID | `ap-southeast-2_8CefOw05C` |
+| App client name | `employee-app` |
 | App Client ID | `38im0oslps9u72eudre997uumj` |
 | Hosted UI Domain | `https://ap-southeast-28cef0w05c.auth.ap-southeast-2.amazoncognito.com` |
 | Region | `ap-southeast-2` |
@@ -18,6 +19,7 @@ Two fully separate user pools — one per audience. This is the root of the "mod
 | Setting | Value |
 |---|---|
 | Pool ID | *(separate pool, not directly referenced elsewhere in this project — only its client/domain are used)* |
+| App client name | `customer-app` |
 | App Client ID | `1jfv8rac5j17lsflolqbl1amag` |
 | Hosted UI Domain | `https://ap-southeast-2q0u3x7qtw.auth.ap-southeast-2.amazoncognito.com` |
 | Region | `ap-southeast-2` |
@@ -41,6 +43,8 @@ With two pools:
 ## Bug found and fixed: authorizer audience was the Pool ID, not the Client ID
 
 When first wiring up the JWT authorizers on both API Gateway APIs, the `audience` field was set to the **Cognito Pool ID** (e.g. `ap-southeast-2_8CefOw05C`). This is wrong — a Cognito-issued ID token's `aud` claim is the **App Client ID**, not the pool ID. With the pool ID configured as the expected audience, every request — including ones with a perfectly valid, correctly-signed token from the right pool — was rejected with 401, because the authorizer's audience check never matched the token's actual `aud` claim.
+
+The authorizer's rejection at the time surfaced as `unable to find appropriate key in JWKS` — worth searching for verbatim if this bug recurs, since the error text points at JWKS/key lookup rather than obviously pointing at the audience field being wrong.
 
 Fix: set the authorizer's audience to the App Client ID (`38im0oslps9u72eudre997uumj` for employee, `1jfv8rac5j17lsflolqbl1amag` for customer). Confirmed fixed by re-running the token flow below and seeing 200s on same-pool requests.
 
@@ -86,3 +90,4 @@ Confirm `aud` matches the App Client ID and `iss` matches `https://cognito-idp.a
 - Codes from the `/login` endpoint are single-use and short-lived — if the token exchange 400s with `invalid_grant`, get a fresh code rather than retrying the same one.
 - The `redirect_uri` passed to `/oauth2/token` must match the one used in the original `/login` request **exactly**, including scheme — this tripped things up once (`localhost` vs `https://localhost`) before settling on always using `https://localhost` end to end.
 - No production-style user self-signup flow was built — test users in both pools were created directly via the Cognito console for this project.
+- **`$ID_TOKEN` does not persist across a CloudShell session reset.** CloudShell's home directory (and hence `token_response.json`, if you saved it there) can survive a reset, but any exported shell variable does not — if you come back to a CloudShell session and `$ID_TOKEN` is unexpectedly empty, that's why. Re-extract it from `token_response.json` if the file is still there, but re-verify the token hasn't expired (ID tokens are short-lived) rather than assuming a stale file is still good.

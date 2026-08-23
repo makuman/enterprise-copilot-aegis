@@ -42,6 +42,8 @@ It is deliberately built and documented **honestly**, including the parts that a
 
 ![Architecture diagram](docs/architecture-diagram.svg)
 
+For the fuller architecture decision record, see [`docs/enterprise-copilot-architecture-decisions.docx`](docs/enterprise-copilot-architecture-decisions.docx).
+
 At a glance:
 
 ```
@@ -173,7 +175,9 @@ enterprise-copilot-aegis/
 ├── README.md                              # you are here
 ├── docs/
 │   ├── demo-walkthrough.md                # step-by-step script for a live demo
-│   └── architecture-diagram.svg           # system diagram
+│   ├── architecture-diagram.svg           # system diagram
+│   ├── enterprise-copilot-architecture-decisions.docx  # architecture decision record
+│   └── screenshots/                       # captured demo screenshots, linked from demo-walkthrough.md
 ├── infrastructure/
 │   ├── cognito/setup-notes.md
 │   ├── api-gateway/setup-notes.md
@@ -236,7 +240,51 @@ curl -i "https://iyovzy9eb7.execute-api.ap-southeast-2.amazonaws.com/hello" \
   -H "Authorization: Bearer <id_token>"
 ```
 
-This confirms the authorizer accepts the token (200) or rejects it (401) — it does **not** currently reach the agent (see limitation #1). To actually talk to the agent, use the AgentCore Harness playground in the console against `Customer_Support_Harness` or `Employee_Internal_Harness`, using the [demo scenarios](#demo-scenarios) below as prompts.
+This confirms the authorizer accepts the token (200) or rejects it (401) — it does **not** currently reach the agent (see limitation #1).
+
+### 4. Test the agent (Harness playground)
+
+Since API Gateway is not yet wired to AgentCore (limitation #1), the supported path to actually talk to the agent is the AgentCore Harness playground directly.
+
+1. Open AWS console → **Bedrock** → **AgentCore** → **Harness**
+2. Click **Customer_Support_Harness** → **Test Harness**
+3. A chat interface opens — use these prompts in order:
+
+**Test KB retrieval:**
+
+> "What is your return policy for damaged electronic items?"
+
+Expected: Agent uses `Customer-Public-Kb Retrieve` tool and returns policy details from your S3 docs — not from the model's own knowledge.
+
+**Test order lookup (tool call → DynamoDB):**
+
+> "I am customer cust_102. What is the status of my order ORD-2026-9405?"
+
+Expected: Agent calls `check-order-status` tool, returns: Status: Delivered, August 15 2026, Ergonomic Mouse.
+
+**Test ticket creation (write path → DynamoDB):**
+
+> "I am customer cust_102. Create a support ticket for my broken headphones on order ORD-2026-8801."
+
+Expected: Agent calls `create-support-ticket`, returns a TICKET-2026-XXXXXX confirmation. Verify in DynamoDB:
+
+```bash
+aws dynamodb scan \
+  --table-name support-tickets \
+  --region ap-southeast-2 | jq '.Items[] | map_values(.S // .N)'
+```
+
+**Verify audit logs after any tool call:**
+
+```bash
+aws logs filter-log-events \
+  --log-group-name "/aws/lambda/create-support-ticket" \
+  --region ap-southeast-2 \
+  --filter-pattern "audit" \
+  --query 'events[*].message'
+```
+
+Look for `identity_match`, `claimed_user_id`, and `authenticated_identity` fields in the output.
 
 ---
 
@@ -276,6 +324,7 @@ Documented honestly, because a security-boundary project that hides its own gaps
 3. **Guardrail attachment to an AgentCore Harness isn't available in the current AgentCore version.** `customer-guardrail` and `employee-guardrail` exist, are configured, and have been tested directly against the Bedrock Guardrails API — but there is currently no supported way to bind a guardrail directly to a Harness so every Harness invocation runs through it automatically. Guardrail enforcement today is manual/out-of-band, not automatic on every turn.
 4. **Lambda MCP targets don't generate typed Cedar schemas.** Because `check-order-status` and `create-support-ticket` are plain Lambda functions exposed as MCP targets (not schema-typed action groups), `CustomerPolicyEngine` can't introspect their input shape, so Cedar's schema is `null` for these targets and the Policy Engine runs in **Log Only** mode — it observes and logs would-be policy decisions but doesn't enforce them. Real enforcement here would need either typed MCP tool schemas or a policy layer inside the Lambdas themselves (which is partially what the identity-match checks in the Lambdas are standing in for today).
 5. **Knowledge Base retrieval isn't logged in CloudWatch.** AgentCore Harnesses handle KB retrieval internally as part of their managed runtime, and that retrieval step doesn't currently surface as a discrete CloudWatch log entry the way Lambda tool invocations do. You can see the *result* of retrieval in the Harness's final answer and confirm it's grounded (scenario 1), but there's no audit trail of exactly which documents/chunks were retrieved for a given query today.
+6. **A Cedar policy tying guardrail PII checks into the Gateway broke KB retrieval outright, with zero logged trace of the failure.** A policy was tried that connected `customer-guardrail`/`employee-guardrail`'s PII masking into `CustomerPolicyEngine` at the Gateway layer (distinct from the Harness-attachment gap in #3 above). With it active, calling `customer-public-kb` terminated the session — not a clean error, not a logged event, nothing to grep for in CloudWatch afterward. Deleting the policy restored normal retrieval immediately. This wasn't root-caused with confidence before the policy was removed, so it's recorded as an observed failure, not a fully explained one — see the full (partially reconstructed) writeup in `infrastructure/agentcore/policy-engine.md`, Attempt 3.
 
 ---
 
@@ -288,3 +337,4 @@ In rough priority order:
 3. Re-implement `check-order-status` and `create-support-ticket` as typed action-group schemas rather than raw Lambda/MCP targets so Cedar has something to reason about (resolves #4).
 4. Revisit guardrail-to-Harness attachment once AgentCore supports it natively (resolves #3).
 5. Add an explicit retrieval-logging shim (log the query and returned chunk IDs from inside the Harness's tool-use trace, if AgentCore exposes that) to close the KB audit gap (resolves #5).
+6. Before touching Cedar-guardrail-KB policies again, isolate the variable: reproduce with just the guardrail PII config (no Cedar policy) and just the Cedar policy (no new PII types) separately, and confirm whether AWS surfaces *any* log for a Gateway-side policy-triggered session termination before relying on this path again (resolves #6).
